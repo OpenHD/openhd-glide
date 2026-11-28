@@ -26,9 +26,9 @@ name: final_ci
 on:
   workflow_dispatch:
   push:
-    branches: [main, dev-release, release, openhd-3.0]
+    branches: [master, dev-release, master, openhd-3.0]
   pull_request:
-    branches: [main, dev-release, release, openhd-3.0]
+    branches: [master, dev-release, master, openhd-3.0]
 
 concurrency:
   group: final-ci-${{ github.ref }}
@@ -170,7 +170,7 @@ jobs:
         if: github.event_name != 'pull_request'
         id: cloudsmith
         run: |
-          if [[ "${GITHUB_REF_NAME}" == main || "${GITHUB_REF_NAME}" == openhd-3.0 ]]; then
+          if [[ "${GITHUB_REF_NAME}" == master || "${GITHUB_REF_NAME}" == openhd-3.0 ]]; then
             echo repo=dev-release >> "${GITHUB_OUTPUT}"
           else
             echo "repo=${GITHUB_REF_NAME}" >> "${GITHUB_OUTPUT}"
@@ -323,7 +323,7 @@ jobs:
           command: push
           format: deb
           owner: openhd
-          repo: ${{ github.ref_name == 'main' && 'dev-release' || github.ref_name }}
+          repo: ${{ github.ref_name == 'master' && 'dev-release' || github.ref_name }}
           distro: ${{ matrix.cloudsmith_distro }}
           release: ${{ matrix.release }}
           republish: "true"
