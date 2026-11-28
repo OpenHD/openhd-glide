@@ -109,7 +109,7 @@ jobs:
       - name: Build native AMD64 package
         if: matrix.architecture == 'amd64'
         env:
-          OPENHD_GLIDE_PACKAGE_VERSION: ${{ github.ref_name == 'snapshots' && format('0.0.{0}', github.run_number) || format('0.1.0.{0}', github.run_number) }}
+          OPENHD_GLIDE_PACKAGE_VERSION: ${{ github.ref_name == 'snapshots' && format('4.2.{0}', github.run_number) || format('0.1.0.{0}', github.run_number) }}
         run: |
           cmake -S . -B "${RUNNER_TEMP}/build-amd64" \
             -DCMAKE_BUILD_TYPE=Release \
@@ -129,7 +129,7 @@ jobs:
       - name: Cross-build portable ARM package
         if: matrix.architecture != 'amd64'
         env:
-          OPENHD_GLIDE_PACKAGE_VERSION: ${{ github.ref_name == 'snapshots' && format('0.0.{0}', github.run_number) || format('0.1.0.{0}', github.run_number) }}
+          OPENHD_GLIDE_PACKAGE_VERSION: ${{ github.ref_name == 'snapshots' && format('4.2.{0}', github.run_number) || format('0.1.0.{0}', github.run_number) }}
         run: |
           ./scripts/build_portable_cross.sh \
             "${{ matrix.architecture }}" \

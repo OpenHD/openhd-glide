@@ -39,7 +39,7 @@ echo "${GLIDE_REQUIRE_RKMPP}" > /opt/OpenHD-ChrootCompiler/additionalFiles/requi
 echo "${GLIDE_EXTRA_DEBIAN_DEPENDS}" > /opt/OpenHD-ChrootCompiler/additionalFiles/extra_debian_depends.txt
 version="0.1.0.${GITHUB_RUN_NUMBER}"
 if [[ "$branch" == snapshots ]]; then
-  version="0.0.${GITHUB_RUN_NUMBER}"
+  version="4.2.${GITHUB_RUN_NUMBER}"
 fi
 echo "$version" > /opt/OpenHD-ChrootCompiler/additionalFiles/package_version.txt
 
