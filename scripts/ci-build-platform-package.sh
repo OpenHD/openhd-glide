@@ -29,14 +29,19 @@ echo "${GLIDE_PACKAGE_ARCH}" > /opt/OpenHD-ChrootCompiler/additionalFiles/arch.t
 echo "${GLIDE_CLOUDSMITH_DISTRO}" > /opt/OpenHD-ChrootCompiler/additionalFiles/distro.txt
 echo "${GLIDE_RELEASE}" > /opt/OpenHD-ChrootCompiler/additionalFiles/flavor.txt
 echo "${GLIDE_RADXA_REPO_SUITE}" > /opt/OpenHD-ChrootCompiler/additionalFiles/radxa_repo_suite.txt
-echo "${GITHUB_REF_NAME:-}" > /opt/OpenHD-ChrootCompiler/additionalFiles/repo.txt
+branch=${GITHUB_REF_NAME:-}
+echo "${branch/snapshots/dev-release}" > /opt/OpenHD-ChrootCompiler/additionalFiles/repo.txt
 cp "${GITHUB_WORKSPACE}/scripts/ci-build-chroot-package.sh" /opt/OpenHD-ChrootCompiler/additionalFiles/build_chroot.sh
 chmod +x /opt/OpenHD-ChrootCompiler/additionalFiles/build_chroot.sh
 echo "${GLIDE_PACKAGE_SUFFIX}" > /opt/OpenHD-ChrootCompiler/additionalFiles/package_suffix.txt
 echo "${GLIDE_PACKAGE_ARCH}" > /opt/OpenHD-ChrootCompiler/additionalFiles/package_arch.txt
 echo "${GLIDE_REQUIRE_RKMPP}" > /opt/OpenHD-ChrootCompiler/additionalFiles/require_rkmpp.txt
 echo "${GLIDE_EXTRA_DEBIAN_DEPENDS}" > /opt/OpenHD-ChrootCompiler/additionalFiles/extra_debian_depends.txt
-echo "0.1.0.${GITHUB_RUN_NUMBER}" > /opt/OpenHD-ChrootCompiler/additionalFiles/package_version.txt
+version="0.1.0.${GITHUB_RUN_NUMBER}"
+if [[ "$branch" == snapshots ]]; then
+  version="0.0.${GITHUB_RUN_NUMBER}"
+fi
+echo "$version" > /opt/OpenHD-ChrootCompiler/additionalFiles/package_version.txt
 
 cd /opt/OpenHD-ChrootCompiler/
 sudo apt update

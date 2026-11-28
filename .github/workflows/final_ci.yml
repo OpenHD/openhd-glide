@@ -18,7 +18,7 @@
 # A full list of contributors can be found at the OpenHD GitHub repository:
 # https://github.com/OpenHD
 #
-# © OpenHD, All Rights Reserved.
+# Â© OpenHD, All Rights Reserved.
 ################################################################################
 
 name: final_ci
@@ -31,9 +31,9 @@ on:
         type: boolean
         default: false
   push:
-    branches: [main, dev-release, release, openhd-3.0]
+    branches: [main, snapshots, master, openhd-3.0]
   pull_request:
-    branches: [main, dev-release, release, openhd-3.0]
+    branches: [main, snapshots, master, openhd-3.0]
 
 concurrency:
   group: final-ci-${{ github.ref }}
@@ -109,7 +109,7 @@ jobs:
       - name: Build native AMD64 package
         if: matrix.architecture == 'amd64'
         env:
-          OPENHD_GLIDE_PACKAGE_VERSION: 0.1.0.${{ github.run_number }}
+          OPENHD_GLIDE_PACKAGE_VERSION: ${{ github.ref_name == 'snapshots' && format('0.0.{0}', github.run_number) || format('0.1.0.{0}', github.run_number) }}
         run: |
           cmake -S . -B "${RUNNER_TEMP}/build-amd64" \
             -DCMAKE_BUILD_TYPE=Release \
@@ -129,7 +129,7 @@ jobs:
       - name: Cross-build portable ARM package
         if: matrix.architecture != 'amd64'
         env:
-          OPENHD_GLIDE_PACKAGE_VERSION: 0.1.0.${{ github.run_number }}
+          OPENHD_GLIDE_PACKAGE_VERSION: ${{ github.ref_name == 'snapshots' && format('0.0.{0}', github.run_number) || format('0.1.0.{0}', github.run_number) }}
         run: |
           ./scripts/build_portable_cross.sh \
             "${{ matrix.architecture }}" \
@@ -176,10 +176,10 @@ jobs:
         if: github.event_name != 'pull_request'
         id: cloudsmith
         run: |
-          if [[ "${GITHUB_REF_NAME}" == main || "${GITHUB_REF_NAME}" == openhd-3.0 ]]; then
+          if [[ "${GITHUB_REF_NAME}" == main || "${GITHUB_REF_NAME}" == snapshots || "${GITHUB_REF_NAME}" == openhd-3.0 ]]; then
             echo repo=dev-release >> "${GITHUB_OUTPUT}"
           else
-            echo "repo=${GITHUB_REF_NAME}" >> "${GITHUB_OUTPUT}"
+            echo "repo=${GITHUB_REF_NAME/master/release}" >> "${GITHUB_OUTPUT}"
           fi
 
       - name: Publish universal package
@@ -316,7 +316,7 @@ jobs:
           command: push
           format: deb
           owner: openhd
-          repo: ${{ github.ref_name == 'main' && 'dev-release' || github.ref_name }}
+          repo: ${{ (github.ref_name == 'snapshots' || github.ref_name == 'main') && 'dev-release' || github.ref_name == 'master' && 'release' || github.ref_name }}
           distro: debian
           release: ${{ env.GLIDE_RELEASE }}
           republish: "true"
@@ -419,7 +419,7 @@ jobs:
         run: |
           gh api --method POST \
             /repos/OpenHD/OpenHD-ImageBuilder/actions/workflows/update-image.yml/dispatches \
-            -f ref=dev-release
+            -f ref=snapshots
       - name: Report unavailable cross-repository dispatch
         if: env.GH_TOKEN == ''
         run: echo "ImageBuilder dispatch skipped because OPENHD_SUBMODULE_TOKEN is not configured in this repository."
