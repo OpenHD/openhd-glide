@@ -321,7 +321,7 @@ def patch_build_script() -> None:
     original = text
 
     imagebuilder_clone_old = "git clone https://github.com/OpenHD/OpenHD-ImageBuilder\n"
-    imagebuilder_clone_new = "git clone --branch dev-release --single-branch https://github.com/OpenHD/OpenHD-ImageBuilder\n"
+    imagebuilder_clone_new = "git clone --branch snapshots --single-branch https://github.com/OpenHD/OpenHD-ImageBuilder\n"
     if imagebuilder_clone_new not in text:
         if imagebuilder_clone_old not in text:
             raise SystemExit("Could not find ImageBuilder clone in build.sh")
@@ -341,7 +341,13 @@ def patch_build_script() -> None:
 
     image_needle = "mv OpenHD-ImageBuilder/images .\n"
     image_patch = (
-        image_needle
+        "if [ ! -f OpenHD-ImageBuilder/images/orangepi-zero3w-lite_base ]; then\n"
+        # Pin the last Orange Pi Lite target before it was removed from ImageBuilder.
+        + "  git -C OpenHD-ImageBuilder fetch --depth=1 origin 5ace3e939f3ca482cf68a5438411868c2a4b859d\n"
+        + "  git -C OpenHD-ImageBuilder show FETCH_HEAD:images/orangepi-zero3w-lite_base"
+          " > OpenHD-ImageBuilder/images/orangepi-zero3w-lite_base\n"
+        + "fi\n"
+        + image_needle
         + "for board in radxa-zero3w orangepi-zero3w-lite radxa-cubie rock5a rock5b radxa-cm5; do\n"
         + '  if [ ! -f "images/${board}" ] && [ -f "images/${board}_base" ]; then\n'
         + '    cp "images/${board}_base" "images/${board}"\n'
